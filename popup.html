@@ -1,219 +1,137 @@
-<!-- 
-  Title: Popup Interface for CrowdQuery
-  Description: Provides a user interface for input searches, detection time configuration, and quick access to recent searches and settings.
-  Author: Simon .I
-  Version: 2025.05.27
--->
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CrowdQuery</title>
-  <script type="module" src="popup.js" defer></script>
+  <link rel="stylesheet" href="theme.css">
   <style>
-    :root {
-      --crowdstrike-black: #0d0d0d;
-      --crowdstrike-dark-gray: #1a1a1a;
-      --crowdstrike-red: #d32f2f;
-      --crowdstrike-dark-red: #a30000;
-      --crowdstrike-light-red: #ef5350;
-      --button-disabled: #4a4a4a;
-      --text-light: #f0f0f0;
-    }
-
     body {
-      font-family: 'Roboto', sans-serif;
-      text-align: center;
-      padding: 25px;
-      background-color: #ffffff;
-      color: #333;
-      width: 700px;
-      height: 600px;
-      margin: 0 auto;
-      box-sizing: border-box;
+      width: 420px;
+      min-height: 360px;
     }
 
-    .container {
-      background: #ffffff;
-      border: 2px solid var(--crowdstrike-black);
-      border-radius: 12px;
-      padding: 25px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      margin-top: 25px;
-    }
-
-    .page-title {
-      font-size: 20px;
-      font-weight: bold;
-      margin-bottom: 10px;
-      color: var(--crowdstrike-black);
-    }
-
-    img {
-      width: 80px;
-      height: 80px;
-      margin-bottom: 15px;
-    }
-
-    label {
-      text-align: left;
-      display: block;
-      font-size: 14px;
-      margin-bottom: 5px;
-      margin-left: 5%;
-      color: #666;
-    }
-
-    input[type="text"], select {
-      background-color: #fff;
-      color: #000;
-      border: 1px solid #ccc;
-      width: 90%;
-      padding: 14px 22px;
-      font-size: 16px;
-      border-radius: 8px;
-      margin-bottom: 15px;
-      box-sizing: border-box;
-      transition: border 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    input[type="text"]:focus, select:focus {
-      border-color: var(--crowdstrike-red);
-      box-shadow: 0 0 5px var(--crowdstrike-red);
-    }
-
-    select:disabled {
-      background-color: var(--button-disabled);
-      color: #aaa;
-      cursor: not-allowed;
-    }
-
-    button {
-      border: none;
-      cursor: pointer;
-      color: white;
+    .cq-popup-body {
       padding: 14px;
-      font-size: 16px;
-      border-radius: 8px;
-      margin: 10px 0;
-      width: 90%;
-    }
-
-    button:disabled {
-      background-color: #dcdcdc;
-      color: #999;
-      cursor: not-allowed;
-      opacity: 0.7;
-    }
-
-    #scanButton {
-      background-color: var(--crowdstrike-red);
-    }
-
-    #scanButton:hover {
-      background-color: var(--crowdstrike-dark-red);
-    }
-
-    #reloadInvestigationButton {
-      background-color: var(--crowdstrike-light-red);
-    }
-
-    #reloadInvestigationButton:hover {
-      background-color: var(--crowdstrike-red);
-    }
-
-    #settingsButton {
-      background-color: var(--crowdstrike-black);
-    }
-
-    #settingsButton:hover {
-      background-color: #333;
-    }
-
-    .selector {
       display: flex;
-      justify-content: space-between;
-      margin-bottom: 15px;
-      padding: 10px;
-      background: #f1f1f1;
-      border-radius: 8px;
-      border: 1px solid #ccc;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .selector-button {
-      flex: 1;
-      font-size: 14px;
-      padding: 10px 5px;
-      cursor: pointer;
-      border: none;
-      background-color: transparent;
-      color: #333;
-      transition: color 0.3s ease, background-color 0.3s ease;
+    .cq-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 8px;
     }
 
-    .selector-button.selected {
-      background-color: var(--crowdstrike-red);
-      color: white;
-      border-radius: 8px;
+    .cq-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
     }
 
-    .recent-searches {
-      margin-top: 10px;
-      text-align: left;
-      font-size: 14px;
-      color: #333;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 15px;
-      background-color: #f9f9f9;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      max-height: 150px;
-      overflow-y: auto;
-    }
-
-    .recent-searches h3 {
-      margin-top: 0;
-      margin-bottom: 10px;
-      font-size: 16px;
+    .cq-shortcut {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.16);
     }
   </style>
+  <script src="theme.js"></script>
 </head>
 <body>
-  <div class="container">
-    <div class="page-title">CrowdQuery</div>
-    <img src="icons/128.png" alt="CrowdQuery Icon">
-
-    <label id="inputLabel" for="inputInput">Input (Hostname)</label>
-    <input type="text" id="inputInput" placeholder="e.g., MacBook Pro-100" aria-label="Input input">
-
-    <label for="detectionTimeInput">Detection Time (Optional)</label>
-    <input type="text" id="detectionTimeInput" placeholder="e.g., Nov. 11, 2024 11:12:50" aria-label="Input detection time">
-
-    <label for="timeRangeSelect">Time Range</label>
-    <select id="timeRangeSelect" aria-label="Select time range" disabled>
-      <option disabled selected>Select Time Range</option>
-      <option value="30">30 seconds before and after</option>
-      <option value="60">60 seconds before and after</option>
-      <option value="300">5 minutes before and after</option>
-      <option value="3600">60 minutes before and after</option>
-      <option value="86400">24 hours before and after</option>
-      <option value="604800">7 days before and after</option>
-      <option value="2592000">30 days before and after</option>
-    </select>
-
-    <button id="scanButton" aria-label="Search input">Search (Last 7 Days)</button>
-    <button id="reloadInvestigationButton" aria-label="Update investigation tabs" disabled title="Enter Detection Time to enable this button">
-      Update Investigation Tabs
-    </button>
-
-    <button id="settingsButton" aria-label="Open settings">Settings</button>
-
-    <div class="recent-searches" id="recentSearchesContainer">
-      <h3>Recent Searches</h3>
-      <div class="placeholder">You haven't performed any searches yet.</div>
+  <header class="cq-header">
+    <div class="cq-brand">
+      <img src="icons/64.png" alt="CrowdQuery">
+      <span class="cq-brand-title">CrowdQuery</span>
+      <span class="cq-version">Falcon</span>
     </div>
-  </div>
+    <div class="cq-header-actions">
+      <button id="themeToggle" class="cq-icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button id="settingsButton" class="cq-icon-btn" type="button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="cq-popup-body">
+    <div class="cq-field">
+      <div class="cq-label-row">
+        <label id="inputLabel" class="cq-label" for="inputInput">Hostname / IOC</label>
+        <span id="iocTypeBadge" class="cq-badge" data-active="false">AUTO</span>
+      </div>
+      <input
+        type="text"
+        id="inputInput"
+        class="cq-input"
+        placeholder="e.g., WKSTN-042, 10.0.1.5, or SHA256"
+        autocomplete="off"
+        spellcheck="false"
+      >
+    </div>
+
+    <div class="cq-row-2">
+      <div class="cq-field">
+        <div class="cq-label-row">
+          <label class="cq-label" for="detectionTimeInput">Detection Time</label>
+          <button id="setNowButton" class="cq-pill" type="button" title="Fill current UTC time">Now</button>
+        </div>
+        <input
+          type="text"
+          id="detectionTimeInput"
+          class="cq-input"
+          placeholder="Jan 15, 2026 14:30:00"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="cq-field">
+        <label class="cq-label" for="timeRangeSelect">Window</label>
+        <select id="timeRangeSelect" class="cq-select" disabled>
+          <option value="Select Time Range" selected>Select...</option>
+          <option value="900">&plusmn; 15 min</option>
+          <option value="1800">&plusmn; 30 min</option>
+          <option value="3600">&plusmn; 1 hour</option>
+          <option value="7200">&plusmn; 2 hours</option>
+          <option value="21600">&plusmn; 6 hours</option>
+          <option value="43200">&plusmn; 12 hours</option>
+          <option value="86400">&plusmn; 24 hours</option>
+          <option value="604800">&plusmn; 7 days</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cq-pills" aria-label="Quick time window">
+      <button type="button" class="cq-pill" data-window="900">&plusmn;15m</button>
+      <button type="button" class="cq-pill" data-window="3600">&plusmn;1h</button>
+      <button type="button" class="cq-pill" data-window="21600">&plusmn;6h</button>
+      <button type="button" class="cq-pill" data-window="86400">&plusmn;24h</button>
+      <button type="button" class="cq-pill" data-window="604800">&plusmn;7d</button>
+    </div>
+
+    <div class="cq-actions">
+      <button id="scanButton" class="cq-btn cq-btn-primary" type="button" disabled>
+        <span>Launch Investigation</span>
+        <span class="cq-shortcut">Enter</span>
+      </button>
+      <div class="cq-btn-row">
+        <button id="reloadInvestigationButton" class="cq-btn cq-btn-secondary" type="button" disabled>
+          Update Tabs
+        </button>
+        <button id="copyQueryButton" class="cq-btn cq-btn-ghost" type="button" disabled title="Copy expanded Tab 1 CQL query">
+          Copy CQL
+        </button>
+      </div>
+    </div>
+
+    <section class="cq-section" id="recentSearchesContainer"></section>
+  </main>
+
+  <script src="popup.js"></script>
 </body>
 </html>

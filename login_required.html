@@ -1,104 +1,78 @@
-<!-- Title: Login Required Page for CrowdQuery
-  Description: Displays login options for CrowdStrike sessions to ensure the extension operates with an active session.
-  Author: Simon .I
-  Version: 2025.05.27
--->
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CrowdQuery Login</title>
+  <title>CrowdQuery — Falcon Login Required</title>
+  <link rel="stylesheet" href="theme.css">
   <style>
     body {
-      font-family: Arial, sans-serif;
-      background-color: #f2f2f2;
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 100vh;
-      margin: 0;
-      color: #333;
+      padding: 24px;
     }
+
     .container {
-      text-align: center;
-      background: white;
-      padding: 30px 40px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-      width: 90%;
-      max-width: 500px;
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: var(--shadow);
     }
-    .container img {
-      width: 64px;
-      height: 64px;
-      margin-bottom: 15px;
-    }
-    .container h1 {
-      font-size: 24px;
-      margin-bottom: 15px;
-      color: #0d0d0d;
-    }
-    .container p {
-      font-size: 16px;
-      margin-bottom: 20px;
-    }
-    .button-container {
+
+    .cq-login-head {
       display: flex;
-      gap: 15px;
-      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .button-container a {
-      display: inline-block;
-      text-decoration: none;
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 8px;
+
+    .cq-login-head img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+    }
+
+    h1 {
+      margin: 0;
       font-size: 16px;
-      font-weight: bold;
-      transition: background-color 0.3s ease;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
-    .local-login {
-      background-color: #d32f2f;
+
+    p {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 13px;
     }
-    .local-login:hover {
-      background-color: #a30000;
+
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+
+    .local-login,
     .sso-login {
-      background-color: #28a745;
-    }
-    .sso-login:hover {
-      background-color: #218838;
-    }
-    .error-container {
-      text-align: center;
-      color: #ff0000;
-    }
-    .error-container a {
-      display: inline-block;
-      text-decoration: none;
-      color: #fff;
-      padding: 12px 20px;
-      background-color: #d32f2f;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      transition: background-color 0.3s ease;
-    }
-    .error-container a:hover {
-      background-color: #a30000;
+      width: 100%;
     }
   </style>
+  <script src="theme.js"></script>
 </head>
 <body>
   <div class="container">
-    <img src="icons/128.png" alt="CrowdQuery Icon" />
-    <h1>CrowdQuery Session Required</h1>
-    <p>Please log in to CrowdStrike and retry your search.</p>
-    <div class="button-container">
-      <a href="#" id="localLogin" class="local-login">Local Login</a>
-      <a href="#" id="ssoLogin" class="sso-login">SSO Login</a>
+    <div class="cq-login-head">
+      <img src="icons/64.png" alt="CrowdQuery">
+      <h1>Falcon Session Required</h1>
+    </div>
+    <p>Sign in to your CrowdStrike Falcon console to run investigations. This tab closes automatically once you reach the dashboard.</p>
+    <div class="button-group">
+      <a href="#" id="ssoLogin" class="cq-btn cq-btn-primary sso-login">Sign in with SSO</a>
+      <a href="#" id="localLogin" class="cq-btn cq-btn-secondary local-login">Local Falcon Login</a>
     </div>
   </div>
   <script src="login_required.js"></script>

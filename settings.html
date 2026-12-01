@@ -1,228 +1,149 @@
-<!-- 
-  Title: Settings Page for CrowdQuery
-  Description: Provides configuration options for base URL, investigation queries, and other settings..
-  Author: Simon .I
-  Version: 2025.05.27
--->
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CrowdQuery Settings</title>
+  <link rel="stylesheet" href="theme.css">
   <style>
-    :root {
-      --button-black: #0d0d0d;
-      --button-hover-black: #333;
-      --button-green: #28a745;
-      --button-hover-green: #218838;
-      --input-hover-border: #d32f2f;
-      --toast-success: #28a745;
-      --toast-error: #f44336;
+    .cq-page {
+      max-width: 820px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
     }
 
-    body {
-      font-family: 'Roboto', sans-serif;
-      text-align: center;
-      padding: 25px;
-      background-color: #f4f4f4;
-      color: #333;
-      width: 900px;
-      margin: 0 auto;
-      box-sizing: border-box;
+    .cq-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
     }
 
-    .container {
-      background: #ffffff;
-      border: 2px solid var(--button-black);
-      border-radius: 12px;
-      padding: 25px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-      margin-top: 25px;
+    .cq-card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .page-title {
-      font-size: 26px;
-      font-weight: bold;
-      margin-bottom: 20px;
-      color: var(--button-black);
+    .cq-vars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
-    .instructions {
-      font-size: 14px;
-      color: #666;
-      margin-bottom: 20px;
+    .cq-vars code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text);
     }
 
-    .version {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      font-size: 14px;
-      color: #666;
+    .cq-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
     }
 
-    img {
-      width: 128px;
-      height: 128px;
-      margin-bottom: 15px;
+    .cq-footer-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    label {
-      font-weight: bold;
-      font-size: 16px;
-      display: block;
-      margin-bottom: 8px;
-      text-align: left;
-    }
-
-    input[type="text"], textarea {
-      width: 100%;
-      padding: 14px 22px;
-      font-size: 16px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      box-sizing: border-box;
-      border: 1px solid #ccc;
-      transition: border 0.3s ease, box-shadow 0.3s ease;
-      background-color: #fff;
-      color: #000;
-    }
-
-    input[type="text"]:hover, textarea:hover {
-      border-color: var(--input-hover-border);
-    }
-
-    textarea {
-      height: 250px;
-      resize: vertical;
-    }
-
-    button {
-      color: white;
-      border: none;
-      cursor: pointer;
-      padding: 12px 24px;
-      font-size: 16px;
-      border-radius: 8px;
-      margin-top: 10px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-      transition: background-color 0.3s ease, transform 0.2s ease;
-    }
-
-    .save-button {
-      background-color: var(--button-black);
-    }
-
-    .save-button:hover {
-      background-color: var(--button-hover-black);
-      transform: translateY(-2px);
-    }
-
-    .error-message {
-      color: red;
-      font-size: 14px;
-      margin-top: -10px;
-      margin-bottom: 10px;
-      text-align: left;
+    .cq-hidden {
       display: none;
     }
-
-    .tab-container {
-      background: #f9f9f9;
-      border: 2px solid #ddd;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      padding: 20px;
-      margin-bottom: 25px;
-      position: relative;
-    }
-
-    .tab-label {
-      position: absolute;
-      top: -15px;
-      left: 20px;
-      background: #ffffff;
-      font-size: 18px;
-      font-weight: bold;
-      padding: 0 10px;
-      color: #333;
-      border-radius: 12px;
-    }
-
-    .variable-explanation {
-      text-align: left;
-      background-color: #f9f9f9;
-      padding: 10px;
-      margin-bottom: 20px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      font-size: 14px;
-    }
-
-    #settingsToast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background-color: var(--toast-success);
-      color: #fff;
-      padding: 15px 20px;
-      border-radius: 10px;
-      font-size: 14px;
-      z-index: 10000;
-      text-align: center;
-      opacity: 0;
-      transition: opacity 0.5s;
-    }
   </style>
-  <script src="settings.js" defer></script>
+  <script src="theme.js"></script>
 </head>
 <body>
-  <div class="version">Version: 2025.05.27</div>
+  <div class="cq-page">
+    <div class="cq-card">
+      <header class="cq-header">
+        <div class="cq-brand">
+          <img src="icons/64.png" alt="CrowdQuery">
+          <span class="cq-brand-title">CrowdQuery Settings</span>
+        </div>
+        <div class="cq-header-actions">
+          <button id="themeToggle" class="cq-icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </header>
 
-  <div class="container">
-    <div class="page-title">CrowdQuery Settings</div>
-    <img src="icons/128.png" alt="CrowdQuery Icon" aria-label="CrowdQuery Icon">
+      <div class="cq-card-body">
+        <div class="cq-field">
+          <label class="cq-label" for="baseUrl">Falcon Base URL</label>
+          <input
+            type="url"
+            id="baseUrl"
+            class="cq-input"
+            placeholder="https://falcon.us-2.crowdstrike.com"
+            spellcheck="false"
+          >
+          <span id="baseUrlError" class="cq-error">Please enter a valid URL.</span>
+          <p class="cq-help">Use your tenant's Falcon console origin without a trailing slash (e.g. us-1, us-2, eu-1, gov).</p>
+        </div>
 
-    <p class="instructions">
-      Update the settings below and click "Save Settings" to apply changes. Default variables like <code>$hostname</code> and <code>$detectionTime</code> will be expanded dynamically during searches.
-    </p>
+        <div class="cq-vars">
+          <span>Placeholders:</span>
+          <code>$input</code>
+          <code>$detectionTime</code>
+          <code>$startTime</code>
+          <code>$endTime</code>
+        </div>
 
-    <div class="variable-explanation">
-      <p><strong>Variable Definitions:</strong></p>
-      <ul>
-        <li><code>$input</code>: Populated from the "Input" field in the popup.</li>
-        <li><code>$detectionTime</code>: Populated from the "Detection Time" field in the popup.</li>
-      </ul>
+        <div class="cq-field">
+          <div class="cq-label-row">
+            <label class="cq-label" for="searchTab1">Tab 1 &middot; Commands &amp; Process Activity</label>
+            <span class="cq-badge">CQL</span>
+          </div>
+          <textarea id="searchTab1" class="cq-textarea" spellcheck="false" placeholder="Enter CQL query for Tab 1..."></textarea>
+        </div>
+
+        <div class="cq-field">
+          <div class="cq-label-row">
+            <label class="cq-label" for="searchTab2">Tab 2 &middot; Script Control</label>
+            <span class="cq-badge">CQL</span>
+          </div>
+          <textarea id="searchTab2" class="cq-textarea" spellcheck="false" placeholder="Enter CQL query for Tab 2..."></textarea>
+        </div>
+
+        <div class="cq-field">
+          <div class="cq-label-row">
+            <label class="cq-label" for="searchTab3">Tab 3 &middot; Network Connections</label>
+            <span class="cq-badge">CQL</span>
+          </div>
+          <textarea id="searchTab3" class="cq-textarea" spellcheck="false" placeholder="Enter CQL query for Tab 3..."></textarea>
+        </div>
+      </div>
+
+      <footer class="cq-footer-bar">
+        <div class="cq-footer-group">
+          <button id="exportSettings" class="cq-btn cq-btn-ghost" type="button">Export JSON</button>
+          <button id="importSettings" class="cq-btn cq-btn-ghost" type="button">Import JSON</button>
+          <input id="importFileInput" class="cq-hidden" type="file" accept="application/json,.json">
+          <button id="resetDefaults" class="cq-btn cq-btn-ghost" type="button">Reset Defaults</button>
+        </div>
+        <div class="cq-footer-group">
+          <button id="saveSettings" class="cq-btn cq-btn-primary" type="button">Save Settings</button>
+        </div>
+      </footer>
     </div>
-
-    <label for="baseUrl">CrowdStrike Base URL:</label>
-    <input type="text" id="baseUrl" placeholder="e.g., https://falcon.us-2.crowdstrike.com" aria-label="Enter the CrowdStrike Base URL">
-    <span id="baseUrlError" class="error-message">Please enter a valid CrowdStrike Base URL.</span>
-
-    <div class="tab-container">
-      <div class="tab-label">Tab 1</div>
-      <label for="searchTab1">Investigation Query:</label>
-      <textarea id="searchTab1" placeholder="Enter the query for Investigation Tab 1" aria-label="Investigation Query for Tab 1"></textarea>
-    </div>
-
-    <div class="tab-container">
-      <div class="tab-label">Tab 2</div>
-      <label for="searchTab2">Investigation Query:</label>
-      <textarea id="searchTab2" placeholder="Enter the query for Investigation Tab 2" aria-label="Investigation Query for Tab 2"></textarea>
-    </div>
-
-    <div class="tab-container">
-      <div class="tab-label">Tab 3</div>
-      <label for="searchTab3">Investigation Query:</label>
-      <textarea id="searchTab3" placeholder="Enter the query for Investigation Tab 3" aria-label="Investigation Query for Tab 3"></textarea>
-    </div>
-
-    <button id="saveSettings" class="save-button" aria-label="Save Settings">Save Settings</button>
-
-    <div id="settingsToast"></div>
   </div>
+
+  <script src="settings.js"></script>
 </body>
 </html>

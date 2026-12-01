@@ -48,28 +48,5 @@
       "description": "Open the CrowdQuery popup interface"
     }
   },
-  "options_page": "settings.html",
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "icons/16.png",
-        "icons/32.png",
-        "icons/64.png",
-        "icons/128.png",
-        "icons/256.png",
-        "icons/512.png",
-        "icons/1024.png",
-        "popup.js",
-        "content.js",
-        "popup.html", 
-        "resume_search.html",
-        "resume_search.js",
-        "settings.js",
-        "settings.html",
-        "login_required.js",
-        "login_required.html"
-      ],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  "options_page": "settings.html"
 }

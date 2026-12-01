@@ -1,22 +1,23 @@
 // Title: Settings Script for CrowdQuery
-// Description: Manages base URL and investigation search criteria settings.
+// Description: Manages base URL, CQL presets, and JSON import/export.
 // Author: Simon .I
-// Version: 2025.05.27
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Get references to the DOM elements
-    const baseUrlInput = document.getElementById("baseUrl");
-    const tab1Input = document.getElementById("searchTab1");
-    const tab2Input = document.getElementById("searchTab2");
-    const tab3Input = document.getElementById("searchTab3");
-    const saveButton = document.getElementById("saveSettings");
-    const baseUrlError = document.getElementById("baseUrlError");
+  const baseUrlInput = document.getElementById("baseUrl");
+  const tab1Input = document.getElementById("searchTab1");
+  const tab2Input = document.getElementById("searchTab2");
+  const tab3Input = document.getElementById("searchTab3");
+  const saveButton = document.getElementById("saveSettings");
+  const resetButton = document.getElementById("resetDefaults");
+  const exportButton = document.getElementById("exportSettings");
+  const importButton = document.getElementById("importSettings");
+  const importFileInput = document.getElementById("importFileInput");
+  const baseUrlError = document.getElementById("baseUrlError");
 
-// Default settings
-const defaultSettings = {
-  baseUrl: "https://falcon.us-2.crowdstrike.com",
+  const defaultSettings = {
+    baseUrl: "https://falcon.us-2.crowdstrike.com",
 
-  tab1: `// Commands for $input - $detectionTime
+    tab1: `// Commands for $input - $detectionTime
 
 // Substitutes the input hostname dynamically from the extension
 $input
@@ -40,7 +41,7 @@ $input
 // Sorts the results by timestamp, showing the most recent events first
 | sort(@timestamp, order=desc, limit=10000)`,
 
-  tab2: `// Scripts on $input - $detectionTime
+    tab2: `// Scripts on $input - $detectionTime
 
 // Filters relevant script control events associated with the input
 (#event_simpleName = * or #ecs.version = *) 
@@ -51,7 +52,7 @@ $input
   or (#event_simpleName = "ScriptControlErrorEvent" and "$input") 
   or (#event_simpleName = "ScriptControlScan Telemetry" and "$input") 
   or (#event_simpleName = "ScriptFileContentsDetectInfo" and "$input") 
-  or (#event_simpleName = "ScriptFileWrittenInfo" and "$input")
+  or (#event_simpleName = "ScriptFileWrittenInfo" and "$input") 
 
 // Limits results to the most recent 1000 matching events
 | tail(1000)
@@ -71,7 +72,7 @@ $input
   ScriptModuleName            // Name of the module that triggered or ran the script
 ])`,
 
-  tab3: `// Network Connections for $input - $detectionTime
+    tab3: `// Network Connections for $input - $detectionTime
 $input
 
 #repo=base_sensor #event_simpleName=NetworkConnectIP4
@@ -125,146 +126,164 @@ $input
   filename,
   commandLine,
   md5HashData
-], limit=20000)`
-};
+], limit=20000)`,
+  };
 
-    /**
-     * Load settings or apply defaults if storage is empty.
-     */
-    function loadSettings() {
-        chrome.storage.local.get(["baseUrl", "tab1", "tab2", "tab3"], (data) => {
-            baseUrlInput.value = data.baseUrl || defaultSettings.baseUrl;
-            tab1Input.value = data.tab1 || defaultSettings.tab1;
-            tab2Input.value = data.tab2 || defaultSettings.tab2;
-            tab3Input.value = data.tab3 || defaultSettings.tab3;
-  
-            if (!data.baseUrl && !data.tab1 && !data.tab2 && !data.tab3) {
-                applyDefaults(() => console.log("Defaults applied on first load."));
-            }
-        });
-    }
-  
-    /**
-     * Save settings with validation.
-     */
-    function saveSettings() {
-      const baseUrl = baseUrlInput.value.trim();
-      const tab1 = tab1Input.value.trim();
-      const tab2 = tab2Input.value.trim();
-      const tab3 = tab3Input.value.trim();
-  
-      // Validate inputs
-      if (!validateBaseUrl(baseUrl)) {
-          showModal("Invalid base URL. Please correct it and try again.", false); // Error modal
-          return;
+  function populateForm(data) {
+    baseUrlInput.value = data.baseUrl || defaultSettings.baseUrl;
+    tab1Input.value = data.tab1 || defaultSettings.tab1;
+    tab2Input.value = data.tab2 || defaultSettings.tab2;
+    tab3Input.value = data.tab3 || defaultSettings.tab3;
+  }
+
+  function loadSettings() {
+    chrome.storage.local.get(["baseUrl", "tab1", "tab2", "tab3"], (data) => {
+      populateForm(data);
+      if (!data.baseUrl && !data.tab1 && !data.tab2 && !data.tab3) {
+        applyDefaults(false);
       }
-  
-      const settings = {
-          baseUrl,
-          tab1: validateQuery(tab1, "Tab 1"),
-          tab2: validateQuery(tab2, "Tab 2"),
-          tab3: validateQuery(tab3, "Tab 3"),
-      };
-  
-      if (!settings.tab1 || !settings.tab2 || !settings.tab3) {
-          showModal("All queries must include the $input placeholder.", false); // Error modal
+    });
+  }
+
+  function saveSettings() {
+    const rawBaseUrl = baseUrlInput.value.trim().replace(/\/+$/, "");
+    const tab1 = tab1Input.value.trim();
+    const tab2 = tab2Input.value.trim();
+    const tab3 = tab3Input.value.trim();
+
+    if (!validateBaseUrl(rawBaseUrl)) {
+      showModal("Invalid base URL. Check the format and try again.", false);
+      return;
+    }
+
+    const settings = {
+      baseUrl: rawBaseUrl,
+      tab1: validateQuery(tab1, "Tab 1"),
+      tab2: validateQuery(tab2, "Tab 2"),
+      tab3: validateQuery(tab3, "Tab 3"),
+    };
+
+    if (!settings.tab1 || !settings.tab2 || !settings.tab3) {
+      return;
+    }
+
+    baseUrlInput.value = rawBaseUrl;
+    chrome.storage.local.set(settings, () => {
+      showModal("Settings saved.", true);
+    });
+  }
+
+  function applyDefaults(notify = true) {
+    populateForm(defaultSettings);
+    chrome.storage.local.set(defaultSettings, () => {
+      if (notify) showModal("Default queries restored.", true);
+    });
+  }
+
+  function exportSettings() {
+    const payload = {
+      version: 1,
+      baseUrl: baseUrlInput.value.trim().replace(/\/+$/, ""),
+      tab1: tab1Input.value,
+      tab2: tab2Input.value,
+      tab3: tab3Input.value,
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "crowdquery-presets.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showModal("Exported presets to crowdquery-presets.json.", true);
+  }
+
+  function handleImportFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (!parsed.baseUrl || !parsed.tab1 || !parsed.tab2 || !parsed.tab3) {
+          showModal("Invalid preset file: missing baseUrl or tab queries.", false);
           return;
+        }
+        populateForm(parsed);
+        saveSettings();
+      } catch {
+        showModal("Could not parse JSON file.", false);
+      } finally {
+        importFileInput.value = "";
       }
-  
-      // Save settings to local storage
-      chrome.storage.local.set(settings, () => {
-          showModal("Settings saved successfully!", true); // Success modal
-      });
+    };
+    reader.readAsText(file);
+  }
+
+  function validateBaseUrl(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        throw new Error("Unsupported protocol");
+      }
+      baseUrlError.style.display = "none";
+      return true;
+    } catch {
+      baseUrlError.style.display = "block";
+      baseUrlError.textContent = "Please enter a valid https:// URL.";
+      return false;
     }
-  
-    /**
-     * Apply default settings to local storage.
-     */
-    function applyDefaults(callback) {
-      chrome.storage.local.set(defaultSettings, () => {
-          console.log("Default settings applied.");
-          showModal("Default settings applied.", true); // Success modal
-          if (callback) callback();
-      });
+  }
+
+  function validateQuery(query, tabName) {
+    if (!query) {
+      showModal(`${tabName} query cannot be empty.`, false);
+      return "";
     }
-  
-    /**
-     * Validate a URL.
-     */
-    function validateBaseUrl(url) {
-        try {
-            new URL(url);
-            baseUrlError.style.display = "none";
-            return true;
-        } catch {
-            baseUrlError.style.display = "block";
-            baseUrlError.textContent = "Please enter a valid URL.";
-            return false;
-        }
+    if (!query.includes("$input")) {
+      showModal(`${tabName} query must include the $input placeholder.`, false);
+      return "";
     }
-  
-    /**
-     * Validate a query input.
-     */
-    function validateQuery(query, tabName) {
-        if (!query) {
-            showModal(`${tabName} query cannot be empty.`, false); // Error modal
-            return "";
-        }
-        if (!query.includes("$input")) {
-            showModal(`${tabName} query must include the $input placeholder.`, false); // Error modal
-            return "";
-        }
-        return query;
-    }
-  
-    /**
-     * Display a modal notification at the centre of the screen.
-     * @param {string} message - The message to display.
-     * @param {boolean} success - Whether the modal indicates success (true) or an error (false).
-     */
-    function showModal(message, success = true) {
-        // Remove any existing modal to avoid overlap
-        const existingModal = document.getElementById("settingsModal");
-        if (existingModal) existingModal.remove();
-  
-        // Create the modal container
-        const modal = document.createElement("div");
-        modal.id = "settingsModal";
-        Object.assign(modal.style, {
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            backgroundColor: success ? "#28a745" : "#f44336", // Green for success, red for errors
-            color: "#fff",
-            padding: "10px 20px",
-            borderRadius: "8px",
-            fontSize: "16px",
-            zIndex: "10000",
-            textAlign: "center",
-            boxShadow: "0 4px 10px rgba(0, 0, 0, 0.3)",
-            maxWidth: "300px",
-            width: "auto", // Dynamic sizing
-            whiteSpace: "nowrap", // Prevents unnecessary blank space
-        });
-  
-        // Set the message content
-        modal.textContent = message;
-  
-        // Append the modal to the body
-        document.body.appendChild(modal);
-  
-        // Auto-remove the modal after 5 seconds
-        setTimeout(() => {
-            modal.remove();
-        }, 5000);
-    }
-  
-    // Event listeners
-    saveButton.addEventListener("click", saveSettings);
-  
-    // Load settings on page load
-    loadSettings();
-  });
-  
+    return query;
+  }
+
+  function showModal(message, success = true) {
+    const existingModal = document.getElementById("settingsModal");
+    if (existingModal) existingModal.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "settingsModal";
+    modal.className = "cq-toast";
+    modal.setAttribute("data-type", success ? "success" : "error");
+    modal.textContent = message;
+
+    document.body.appendChild(modal);
+    requestAnimationFrame(() => modal.setAttribute("data-visible", "true"));
+
+    setTimeout(() => {
+      modal.setAttribute("data-visible", "false");
+      setTimeout(() => modal.remove(), 220);
+    }, 3500);
+  }
+
+  saveButton.addEventListener("click", saveSettings);
+
+  if (resetButton) {
+    resetButton.addEventListener("click", () => applyDefaults(true));
+  }
+
+  if (exportButton) {
+    exportButton.addEventListener("click", exportSettings);
+  }
+
+  if (importButton && importFileInput) {
+    importButton.addEventListener("click", () => importFileInput.click());
+    importFileInput.addEventListener("change", handleImportFile);
+  }
+
+  loadSettings();
+});
